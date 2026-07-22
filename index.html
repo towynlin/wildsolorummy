@@ -248,7 +248,7 @@ var SUITS = [
 ];
 var JOKER = 5;                 // suit index used for jokers
 var MIN_RANK = 3, MAX_RANK = 13; // 13 = King
-var TURN_BUDGET = 12;
+var TURN_BUDGET = 7;
 var TOTAL_ROUNDS = 11;
 var SAVE_KEY = "wildcardRummy.game.v1";
 var STATS_KEY = "wildcardRummy.stats.v1";
@@ -289,8 +289,7 @@ function isWild(c, wildRank){ return c.suit===JOKER || c.rank===wildRank; }
 function penaltyOf(c, wildRank){
   if(c.suit===JOKER) return 50;
   if(c.rank===wildRank) return 20;
-  if(c.rank>=11) return 10;   // J/Q/K
-  return c.rank;              // 3..10 face value
+  return c.rank;               // 3..10 face value; J=11, Q=12, K=13
 }
 
 // ---- Meld validation ------------------------------------------
@@ -783,7 +782,7 @@ function showRules(){
     '<li>Arrange your whole hand into <b>books</b> (3+ same rank) and <b>runs</b> (3+ consecutive, same suit). Wilds fill anything.</li>'+
     '<li><b>Go out</b> by melding everything and discarding your last card before your turns run out.</li>'+
     '<li>You get <b>'+TURN_BUDGET+' turns</b> per round. Go out early and unused turns become a <b>bonus</b> (negative score).</li>'+
-    '<li>Not out? Unmelded cards cost: numbers = face value, J/Q/K = 10, wild rank = 20, joker = 50.</li>'+
+    '<li>Not out? Unmelded cards cost: numbers = face value, J = 11, Q = 12, K = 13, wild rank = 20, joker = 50.</li>'+
     '<li><b>Lowest total wins.</b> Green outlines hint which cards the solver would meld.</li>'+
     '</ul>';
   html += '<button class="primary" onclick="hideOverlay()">Got it</button>';
