@@ -339,7 +339,14 @@ function solveHand(cards, wildRank){
   var budget = 90000;
 
   function evalState(melds, leftoverNat, wildsUsed){
-    var pen = cheapestWildPen(totalWilds - wildsUsed), m = 0, k;
+    var wildsLeftover = totalWilds - wildsUsed;
+    // A hand can never be melded away entirely -- one card must stay back to
+    // discard (see the going-out invariant). Reject states that consume
+    // every card so the search settles on the best arrangement that still
+    // leaves a card to play, instead of a lower-penalty "solution" that has
+    // to be picked apart again afterward.
+    if(leftoverNat.length === 0 && wildsLeftover === 0) return;
+    var pen = cheapestWildPen(wildsLeftover), m = 0, k;
     for(k=0;k<leftoverNat.length;k++) pen += penaltyOf(leftoverNat[k], wildRank);
     for(k=0;k<melds.length;k++) m += melds[k].nat.length + melds[k].wildCount;
     if(pen < best.penalty || (pen === best.penalty && m > best.melded)){
@@ -515,18 +522,6 @@ function autoDetect(){
   G.melds.forEach(function(m){ pool = pool.concat(m); });
   var sol = solveHand(pool, G.wildRank);
   if(!sol.melds.length){ toast("No melds found in this hand."); return; }
-  // Going out needs a card to discard: never let auto-detect empty the hand.
-  if(sol.leftover.length === 0){
-    var big = -1, bi = -1;
-    for(var mi=0; mi<sol.melds.length; mi++){
-      if(sol.melds[mi].length > 3 && sol.melds[mi].length > big){ big = sol.melds[mi].length; bi = mi; }
-    }
-    if(bi >= 0){
-      sol.leftover.push(sol.melds[bi].pop()); // pull one spare from an oversized meld
-    } else {
-      sol.leftover = sol.melds.pop();          // all triples: hold one meld back to rearrange
-    }
-  }
   G.melds = sol.melds;
   G.hand = sol.leftover;
   selected = {};

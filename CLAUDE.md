@@ -63,6 +63,16 @@ file, reconsider — it almost certainly violates the brief.
   `{ melds, leftover, penalty }`. It has a node `budget` and always seeds an
   all-leftover answer, so it degrades gracefully rather than hanging. It also
   powers the "hint" outlines and the discard-a-meld-card confirm.
+  `evalState` rejects any candidate that would leave zero cards (no melded
+  naturals and no spare wilds) — a hand can never be melded away entirely, so
+  the solver must never treat that as its "best" answer even if it scores a
+  lower raw penalty. Without this, the DFS could prefer splitting wilds
+  across two minimal melds (e.g. two books of 3) over pooling them into one
+  larger meld, because a fictitious fully-emptied hand scores penalty 0 on
+  paper; `autoDetect` then had to claw a card back out of a completed meld,
+  which sometimes broke apart a bigger, already-correct meld instead of
+  simply holding back the one spare card. Keep the zero-leftover rejection in
+  `evalState` — don't try to fix this downstream in `autoDetect` again.
 - **State:** the global `G` holds the whole game (round, handSize, wildRank,
   stock, hand, melds, discard, turnsLeft, phase, scores). `phase` is
   `"draw"` → `"discard"`.
@@ -75,8 +85,9 @@ file, reconsider — it almost certainly violates the brief.
 
 Going out requires discarding the last card, so the hand must **never** be
 reduced to 0 by melding alone. `groupSelected` blocks melding the entire hand,
-and `autoDetect` pulls a spare card back when the solver would empty the hand.
-Preserve this if you touch meld/auto logic.
+and `solveHand` itself never returns a zero-leftover solution (see the
+`evalState` note above), so `autoDetect` never has to claw a card back out of
+a completed meld. Preserve this if you touch meld/auto logic.
 
 ## Verifying changes
 
