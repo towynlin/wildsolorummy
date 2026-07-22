@@ -563,6 +563,11 @@ function doDiscard(card){
     endRound(false);
     return;
   }
+  // Reveal a fresh card from the stock onto the discard pile so its visible
+  // top card is a real, unseen option next turn — not just the card the
+  // player already turned down a moment ago.
+  if(!G.stock.length) reshuffleStock();
+  if(G.stock.length) G.discard.push(G.stock.shift());
   G.phase = "draw";
   saveGame();
   render();
@@ -779,7 +784,7 @@ function showRules(){
   html += '<ul class="rules">'+
     '<li><b>11 rounds.</b> Round N deals N+2 cards (3 up to 13).</li>'+
     '<li><b>Wild rank = hand size.</b> Round 1 → 3s wild … round 11 → Ks wild. <b>Jokers are always wild.</b></li>'+
-    '<li>Each turn: <b>draw</b> from stock or discard, then <b>discard</b> one card.</li>'+
+    '<li>Each turn: <b>draw</b> from stock or discard, then <b>discard</b> one card. A fresh card is then revealed onto the discard pile, so it always shows something new to choose from.</li>'+
     '<li>Arrange your whole hand into <b>books</b> (3+ same rank) and <b>runs</b> (3+ consecutive, same suit). Wilds fill anything.</li>'+
     '<li><b>Go out</b> by melding everything and discarding your last card before your turns run out.</li>'+
     '<li>You get <b>'+TURN_BUDGET+' turns</b> per round. Go out early and unused turns become a <b>bonus</b> (negative score).</li>'+
