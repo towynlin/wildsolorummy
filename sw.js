@@ -1,5 +1,5 @@
 /* Wildcard Rummy service worker — offline-first cache. */
-var CACHE = "wildcard-rummy-v2";
+var CACHE = "wildcard-rummy-v3";
 var ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", function(e){
