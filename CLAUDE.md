@@ -45,11 +45,11 @@ file, reconsider — it almost certainly violates the brief.
   Revealing a fresh stock card there gives the player a real known-card vs.
   blind-draw choice next turn. Do not "fix" this by removing the extra reveal
   or by only doing it conditionally.
-- **Scoring (solitaire):** fixed turn budget per round (`TURN_BUDGET`, 12).
+- **Scoring (solitaire):** fixed turn budget per round (`TURN_BUDGET`, 7).
   Going out early banks unused turns as a **bonus** (negative round score). If
   you don't go out, score the penalty of unmelded cards: number cards = face
-  value, J/Q/K = 10, wild rank = 20, joker = 50. **Lowest total wins.** Show a
-  running total and personal best.
+  value, J = 11, Q = 12, K = 13, wild rank = 20, joker = 50. **Lowest total
+  wins.** Show a running total and personal best.
 
 ## Code map (`index.html` `<script>`)
 
