@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Wildcard Rummy">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+CjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTA0IiBmaWxsPSIjMGYxNzJhIi8+CjxyZWN0IHg9Ijk2IiB5PSIxNTAiIHdpZHRoPSIxNTAiIGhlaWdodD0iMjE2IiByeD0iMjAiIGZpbGw9IiNmOGZhZmMiIHN0cm9rZT0iIzI1NjNlYiIgc3Ryb2tlLXdpZHRoPSI4IiB0cmFuc2Zvcm09InJvdGF0ZSgtMTIgMTcxIDI1OCkiLz4KPHJlY3QgeD0iMTk2IiB5PSIxMjAiIHdpZHRoPSIxNjAiIGhlaWdodD0iMjMwIiByeD0iMjAiIGZpbGw9IiNmOGZhZmMiIHN0cm9rZT0iI2RjMjYyNiIgc3Ryb2tlLXdpZHRoPSI4Ii8+CjxyZWN0IHg9IjI3MCIgeT0iMTUwIiB3aWR0aD0iMTUwIiBoZWlnaHQ9IjIxNiIgcng9IjIwIiBmaWxsPSIjZjhmYWZjIiBzdHJva2U9IiM3YzNhZWQiIHN0cm9rZS13aWR0aD0iOCIgdHJhbnNmb3JtPSJyb3RhdGUoMTIgMzQ1IDI1OCkiLz4KPHRleHQgeD0iMjc2IiB5PSIzMDAiIGZvbnQtc2l6ZT0iMTUwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjN2MzYWVkIiBmb250LWZhbWlseT0iR2VvcmdpYSwgc2VyaWYiIGZvbnQtd2VpZ2h0PSJib2xkIj7imIU8L3RleHQ+Cjx0ZXh0IHg9IjI1NiIgeT0iNDMwIiBmb250LXNpemU9IjcwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZjhmYWZjIiBmb250LWZhbWlseT0iR2VvcmdpYSwgc2VyaWYiIGZvbnQtd2VpZ2h0PSJib2xkIiBsZXR0ZXItc3BhY2luZz0iNCI+V1I8L3RleHQ+Cjwvc3ZnPgo=">
+<title>Wildcard Rummy</title>
+<style>
+  :root{
+    --bg:#0f172a; --panel:#1e293b; --panel2:#273549; --line:#334155;
+    --ink:#f8fafc; --muted:#94a3b8; --accent:#7c3aed; --accent2:#a855f7;
+    --good:#22c55e; --warn:#f59e0b; --bad:#ef4444;
+    --card-w:60px; --card-h:88px; --overlap:34px;
+    --sat:env(safe-area-inset-top); --sab:env(safe-area-inset-bottom);
+    --sal:env(safe-area-inset-left); --sar:env(safe-area-inset-right);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0; height:100%;}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    overflow:hidden; -webkit-user-select:none; user-select:none;
+    touch-action:manipulation;
+  }
+  #app{
+    display:flex; flex-direction:column; height:100vh; height:100dvh;
+    padding-top:var(--sat); padding-left:var(--sal); padding-right:var(--sar);
+  }
+  /* ---- Header ---- */
+  header{
+    flex:0 0 auto; background:var(--panel); border-bottom:1px solid var(--line);
+    padding:8px 10px 6px;
+  }
+  .hrow{display:flex; align-items:center; justify-content:space-between; gap:8px;}
+  .title{font-weight:700; font-size:15px; letter-spacing:.3px;}
+  .title small{color:var(--accent2); font-weight:600;}
+  .stats{display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;}
+  .stat{
+    background:var(--panel2); border:1px solid var(--line); border-radius:8px;
+    padding:4px 8px; font-size:11px; line-height:1.25; min-width:52px; text-align:center;
+  }
+  .stat b{display:block; font-size:14px; color:var(--ink);}
+  .stat.wild b{color:var(--warn);}
+  .stat .lbl{color:var(--muted); font-size:9px; text-transform:uppercase; letter-spacing:.5px;}
+  /* ---- Middle scroll area ---- */
+  main{flex:1 1 auto; overflow-y:auto; overflow-x:hidden; padding:8px 10px;}
+  .section-label{font-size:10px; text-transform:uppercase; letter-spacing:1px; color:var(--muted); margin:2px 2px 6px;}
+  .melds{display:flex; flex-direction:column; gap:6px; min-height:0;}
+  .meld{
+    display:flex; align-items:center; gap:0; background:var(--panel);
+    border:1px solid var(--line); border-radius:10px; padding:6px 8px; overflow-x:auto;
+  }
+  .meld .mcards{display:flex;}
+  .meld .mcards .card{margin-left:-26px;}
+  .meld .mcards .card:first-child{margin-left:0;}
+  .meld .mtag{
+    margin-left:auto; padding-left:8px; font-size:10px; color:var(--muted);
+    display:flex; flex-direction:column; align-items:flex-end; gap:3px; flex:0 0 auto;
+  }
+  .meld .ungroup{
+    background:var(--panel2); border:1px solid var(--line); color:var(--ink);
+    border-radius:6px; font-size:10px; padding:6px 8px; min-height:32px;
+  }
+  .empty-note{color:var(--muted); font-size:12px; padding:10px; text-align:center; border:1px dashed var(--line); border-radius:10px;}
+  /* ---- Cards ---- */
+  .card{
+    position:relative; width:var(--card-w); height:var(--card-h);
+    background:#ffffff; border-radius:8px; border:1px solid #cbd5e1;
+    box-shadow:0 1px 2px rgba(0,0,0,.4); flex:0 0 auto;
+    display:flex; flex-direction:column; justify-content:space-between;
+    padding:4px 5px; color:#0f172a; overflow:hidden;
+  }
+  .card .r{font-weight:800; font-size:16px; line-height:1;}
+  .card .s{font-size:15px; line-height:1;}
+  .card .big{
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    font-size:30px; opacity:.9;
+  }
+  .card .corner-b{align-self:flex-end; transform:rotate(180deg);}
+  .card .corner-b .r{font-size:13px;} .card .corner-b .s{font-size:12px;}
+  .card.wild{background:linear-gradient(135deg,#fef9c3,#fde68a); border-color:#d97706;}
+  .card.wild .badge{
+    position:absolute; bottom:3px; left:0; right:0; text-align:center;
+    font-size:8px; font-weight:800; color:#b45309; letter-spacing:.5px;
+  }
+  .card.joker .big{font-size:26px;}
+  /* suit colors */
+  .su0{color:#7c3aed;} /* stars purple */
+  .su1{color:#dc2626;} /* hearts red */
+  .su2{color:#16a34a;} /* clubs green */
+  .su3{color:#2563eb;} /* diamonds blue */
+  .su4{color:#0f172a;} /* spades black */
+  .suJ{color:#b45309;} /* joker */
+  /* ---- Hand ---- */
+  .handzone{flex:0 0 auto; background:var(--panel); border-top:1px solid var(--line);}
+  .hand-scroll{
+    overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch;
+    padding:22px 14px 12px;
+  }
+  .hand{display:flex; padding-right:30px;}
+  .hand .card{margin-left:calc(-1 * var(--overlap)); transition:transform .12s ease;}
+  .hand .card:first-child{margin-left:0;}
+  .hand .card.sel{transform:translateY(-18px); box-shadow:0 6px 12px rgba(124,58,237,.5); border-color:var(--accent); z-index:5;}
+  .hand .card.hint{outline:2px solid var(--good); outline-offset:-1px;}
+  /* ---- Controls ---- */
+  .controls{
+    padding:6px 10px calc(8px + var(--sab)); display:flex; flex-direction:column; gap:6px;
+    background:var(--panel); border-top:1px solid var(--line);
+  }
+  .btnrow{display:flex; gap:6px;}
+  button{
+    font-family:inherit; font-size:13px; font-weight:600; color:var(--ink);
+    background:var(--panel2); border:1px solid var(--line); border-radius:10px;
+    min-height:44px; padding:0 10px; flex:1 1 0; min-width:0;
+  }
+  button:active{transform:scale(.97);}
+  button:disabled{opacity:.38;}
+  button.primary{background:var(--accent); border-color:var(--accent2);}
+  button.good{background:#166534; border-color:var(--good);}
+  button.ghost{background:transparent;}
+  .toggle{display:flex; background:var(--panel2); border:1px solid var(--line); border-radius:10px; overflow:hidden; flex:1 1 0;}
+  .toggle button{border:0; border-radius:0; background:transparent; flex:1;}
+  .toggle button.on{background:var(--accent);}
+  .pile{
+    flex:1 1 0; min-height:44px; border-radius:10px; border:1px solid var(--line);
+    background:var(--panel2); display:flex; align-items:center; justify-content:center;
+    gap:8px; padding:6px; font-size:12px; color:var(--muted);
+  }
+  .pile.active{border-color:var(--accent2); box-shadow:0 0 0 2px rgba(168,85,247,.3);}
+  .pile .card{width:38px; height:56px; padding:2px 3px;}
+  .pile .card .r{font-size:12px;} .pile .card .s{font-size:11px;} .pile .card .big{font-size:18px;}
+  .pile .stockback{
+    width:38px; height:56px; border-radius:6px;
+    background:repeating-linear-gradient(45deg,#4c1d95,#4c1d95 5px,#6d28d9 5px,#6d28d9 10px);
+    border:1px solid #7c3aed;
+  }
+  .pile b{color:var(--ink); font-size:16px;}
+  /* ---- Toast ---- */
+  #toast{
+    position:fixed; left:50%; bottom:calc(120px + var(--sab)); transform:translateX(-50%);
+    background:#000c; border:1px solid var(--line); color:#fff; padding:10px 14px;
+    border-radius:10px; font-size:13px; max-width:82%; text-align:center; z-index:50;
+    opacity:0; transition:opacity .2s; pointer-events:none;
+  }
+  #toast.show{opacity:1;}
+  /* ---- Overlay ---- */
+  .overlay{
+    position:fixed; inset:0; background:#020617e6; z-index:100;
+    display:flex; align-items:center; justify-content:center; padding:20px;
+    padding-top:calc(20px + var(--sat)); padding-bottom:calc(20px + var(--sab));
+  }
+  .overlay.hidden{display:none;}
+  .sheet{
+    background:var(--panel); border:1px solid var(--line); border-radius:16px;
+    padding:18px; width:100%; max-width:360px; max-height:100%; overflow-y:auto;
+  }
+  .sheet h2{margin:0 0 4px; font-size:20px;}
+  .sheet p{margin:6px 0; font-size:13px; color:var(--muted); line-height:1.5;}
+  .sheet .big-num{font-size:40px; font-weight:800; text-align:center; margin:10px 0;}
+  .sheet .big-num.good{color:var(--good);} .sheet .big-num.bad{color:var(--warn);}
+  .scoretable{width:100%; border-collapse:collapse; font-size:12px; margin:10px 0;}
+  .scoretable td,.scoretable th{border-bottom:1px solid var(--line); padding:5px 6px; text-align:right;}
+  .scoretable th:first-child,.scoretable td:first-child{text-align:left;}
+  .scoretable tr.tot td{font-weight:800; border-top:2px solid var(--line);}
+  .sheet button{width:100%; margin-top:8px; flex:none;}
+  .rules{font-size:12.5px; line-height:1.55; color:#cbd5e1;}
+  .rules li{margin-bottom:6px;}
+  .badge-good{color:var(--good); font-weight:700;}
+  .badge-bad{color:var(--warn); font-weight:700;}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="hrow">
+      <div class="title">Wildcard Rummy <small>solitaire</small></div>
+      <button class="ghost" style="flex:0 0 auto; min-height:34px; padding:0 10px; font-size:12px;" onclick="showRules()">?</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="lbl">Round</span><b id="s-round">1/11</b></div>
+      <div class="stat wild"><span class="lbl">Wild</span><b id="s-wild">3s</b></div>
+      <div class="stat"><span class="lbl">Turns</span><b id="s-turns">12</b></div>
+      <div class="stat"><span class="lbl">Hand pen.</span><b id="s-pen">0</b></div>
+      <div class="stat"><span class="lbl">Total</span><b id="s-total">0</b></div>
+      <div class="stat"><span class="lbl">Best</span><b id="s-best">—</b></div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="section-label">Melds laid down <span id="meld-count" style="color:var(--accent2)"></span></div>
+    <div class="melds" id="melds"></div>
+  </main>
+
+  <div class="handzone">
+    <div class="section-label" style="padding:6px 10px 0; margin:0;">
+      Your hand <span id="hand-count" style="color:var(--accent2)"></span>
+      <span id="phase-hint" style="float:right; color:var(--warn); text-transform:none; letter-spacing:0; font-weight:600;"></span>
+    </div>
+    <div class="hand-scroll"><div class="hand" id="hand"></div></div>
+  </div>
+
+  <div class="controls">
+    <div class="btnrow">
+      <div class="pile" id="pile-stock" onclick="drawFrom('stock')">
+        <div class="stockback"></div><span>Stock <b id="stock-n">0</b></span>
+      </div>
+      <div class="pile" id="pile-discard" onclick="drawFrom('discard')">
+        <span id="discard-card"></span><span>Discard</span>
+      </div>
+    </div>
+    <div class="btnrow">
+      <div class="toggle">
+        <button id="sort-rank" class="on" onclick="setSort('rank')">Sort ▸ Rank</button>
+        <button id="sort-suit" onclick="setSort('suit')">Suit</button>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button id="btn-group" onclick="groupSelected()">Group</button>
+      <button id="btn-auto" onclick="autoDetect()">Auto‑melds</button>
+      <button id="btn-discard" class="primary" onclick="discardSelected()">Discard</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div class="overlay hidden" id="overlay"><div class="sheet" id="sheet"></div></div>
+
+<script>
+"use strict";
+/* ============================================================= *
+ *  Wildcard Rummy — solitaire variant of a five-suit rummy game *
+ *  Single file. No dependencies. Works from file:// and https.  *
+ * ============================================================= */
+
+// ---- Constants -------------------------------------------------
+var SUITS = [
+  {name:"Stars",    sym:"★", cls:"su0"}, // ★
+  {name:"Hearts",   sym:"♥", cls:"su1"}, // ♥
+  {name:"Clubs",    sym:"♣", cls:"su2"}, // ♣
+  {name:"Diamonds", sym:"♦", cls:"su3"}, // ♦
+  {name:"Spades",   sym:"♠", cls:"su4"}  // ♠
+];
+var JOKER = 5;                 // suit index used for jokers
+var MIN_RANK = 3, MAX_RANK = 13; // 13 = King
+var TURN_BUDGET = 12;
+var TOTAL_ROUNDS = 11;
+var SAVE_KEY = "wildcardRummy.game.v1";
+var STATS_KEY = "wildcardRummy.stats.v1";
+
+function rankLabel(r){
+  if(r===11) return "J"; if(r===12) return "Q"; if(r===13) return "K";
+  return String(r);
+}
+function rankPlural(r){ return rankLabel(r) + (r>=11 ? "s" : "s"); }
+
+// ---- Game state ------------------------------------------------
+var G = null;     // current game
+var stats = null; // lifetime stats
+var sortMode = "rank";
+var selected = {}; // id -> true (hand selection)
+
+// ---- Deck helpers ----------------------------------------------
+function buildDeck(){
+  var deck = [], id = 0, copy, s, r, k;
+  for(copy=0; copy<2; copy++){
+    for(s=0; s<5; s++){
+      for(r=MIN_RANK; r<=MAX_RANK; r++){
+        deck.push({id:id++, suit:s, rank:r});
+      }
+    }
+  }
+  for(k=0; k<6; k++) deck.push({id:id++, suit:JOKER, rank:0});
+  return deck; // 110 + 6 = 116
+}
+function shuffle(a){
+  for(var i=a.length-1; i>0; i--){
+    var j = Math.floor(Math.random()*(i+1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function isWild(c, wildRank){ return c.suit===JOKER || c.rank===wildRank; }
+function penaltyOf(c, wildRank){
+  if(c.suit===JOKER) return 50;
+  if(c.rank===wildRank) return 20;
+  if(c.rank>=11) return 10;   // J/Q/K
+  return c.rank;              // 3..10 face value
+}
+
+// ---- Meld validation ------------------------------------------
+// Returns "book" | "run" | null
+function meldType(cards, wildRank){
+  if(cards.length < 3) return null;
+  var nat = [], w = 0, i;
+  for(i=0;i<cards.length;i++){ if(isWild(cards[i],wildRank)) w++; else nat.push(cards[i]); }
+  if(nat.length === 0) return "book"; // all wild
+  // Book: all naturals same rank
+  var sameRank = nat.every(function(c){ return c.rank === nat[0].rank; });
+  if(sameRank) return "book";
+  // Run: all naturals same suit, distinct ranks, fit a window of length = size
+  var sameSuit = nat.every(function(c){ return c.suit === nat[0].suit; });
+  if(!sameSuit) return null;
+  var ranks = nat.map(function(c){return c.rank;}).sort(function(a,b){return a-b;});
+  for(i=1;i<ranks.length;i++){ if(ranks[i]===ranks[i-1]) return null; } // no dup ranks
+  var span = ranks[ranks.length-1] - ranks[0] + 1;
+  var size = cards.length;
+  if(span > size) return null;                 // too spread even with wilds
+  // window [lo, lo+size-1] must contain [min,max] and stay within [3,13]
+  var lo, hi = ranks[ranks.length-1], mn = ranks[0];
+  var loMin = Math.max(MIN_RANK, hi - size + 1);
+  var loMax = Math.min(mn, MAX_RANK - size + 1);
+  if(loMin <= loMax) return "run";
+  return null;
+}
+function isValidMeld(cards, wildRank){ return meldType(cards, wildRank) !== null; }
+
+// ---- Auto solver ----------------------------------------------
+// Finds an arrangement of `cards` into melds that minimises leftover
+// penalty (ties broken by melding more cards). Returns
+// { melds:[[card,...],...], leftover:[card,...], penalty:Number }.
+function solveHand(cards, wildRank){
+  var wilds = [], nat = [], i;
+  for(i=0;i<cards.length;i++){ if(isWild(cards[i],wildRank)) wilds.push(cards[i]); else nat.push(cards[i]); }
+  // cheap-first ordering of wild penalties (for leftover accounting)
+  var wildPens = wilds.map(function(c){return penaltyOf(c,wildRank);}).sort(function(a,b){return a-b;});
+  var totalWilds = wilds.length;
+  function cheapestWildPen(k){ var s=0; for(var j=0;j<k;j++) s+=wildPens[j]; return s; }
+
+  // canonical sort so identical structures branch consistently
+  nat.sort(function(a,b){ return a.suit-b.suit || a.rank-b.rank; });
+
+  var best = { penalty: Infinity, melded: -1, melds: [], leftoverNat: [] };
+  var budget = 90000;
+
+  function evalState(melds, leftoverNat, wildsUsed){
+    var pen = cheapestWildPen(totalWilds - wildsUsed), m = 0, k;
+    for(k=0;k<leftoverNat.length;k++) pen += penaltyOf(leftoverNat[k], wildRank);
+    for(k=0;k<melds.length;k++) m += melds[k].nat.length + melds[k].wildCount;
+    if(pen < best.penalty || (pen === best.penalty && m > best.melded)){
+      best.penalty = pen; best.melded = m;
+      best.melds = melds.map(function(x){ return {nat:x.nat.slice(), wildCount:x.wildCount}; });
+      best.leftoverNat = leftoverNat.slice();
+      best.wildsUsed = wildsUsed;
+    }
+  }
+
+  function dfs(rem, wildsLeft, melds, leftover){
+    if(budget-- <= 0) return;
+    if(rem.length === 0){
+      evalState(melds, leftover, totalWilds - wildsLeft);
+      if(wildsLeft >= 3){ // a pile of leftover wilds can itself be a meld
+        evalState(melds.concat([{nat:[], wildCount:wildsLeft}]), leftover, totalWilds);
+      }
+      return;
+    }
+    var X = rem[0], rest = rem.slice(1), w, cand, remain;
+
+    // ---- Books that use X ----
+    var same = [], other = [];
+    for(var i=0;i<rest.length;i++){ (rest[i].rank===X.rank ? same : other).push(rest[i]); }
+    for(var j=0;j<=same.length;j++){
+      var bookNat = [X].concat(same.slice(0,j));
+      var used = other.concat(same.slice(j));
+      var need = Math.max(0, 3 - bookNat.length);
+      for(w=need; w<=wildsLeft; w++){
+        dfs(used, wildsLeft-w, melds.concat([{nat:bookNat, wildCount:w}]), leftover);
+      }
+    }
+
+    // ---- Runs that use X ----
+    var s = X.suit, r = X.rank;
+    for(var lo=Math.max(MIN_RANK, r-(MAX_RANK-MIN_RANK)); lo<=r; lo++){
+      for(var hi=r; hi<=Math.min(MAX_RANK, lo+(MAX_RANK-MIN_RANK)); hi++){
+        var len = hi-lo+1;
+        if(len < 3) continue;
+        var usedNat = [X], wneed = 0, ok = true, taken = {};
+        for(var q=lo; q<=hi; q++){
+          if(q===r) continue;
+          var found = -1;
+          for(var t=0;t<rest.length;t++){
+            if(taken[t]) continue;
+            if(rest[t].suit===s && rest[t].rank===q){ found=t; break; }
+          }
+          if(found>=0){ taken[found]=true; usedNat.push(rest[t=found]); }
+          else wneed++;
+        }
+        if(wneed > wildsLeft) continue;
+        remain = [];
+        for(var u=0;u<rest.length;u++){ if(!taken[u]) remain.push(rest[u]); }
+        dfs(remain, wildsLeft-wneed, melds.concat([{nat:usedNat, wildCount:wneed}]), leftover);
+      }
+    }
+
+    // ---- Leave X unmelded ----
+    dfs(rest, wildsLeft, melds, leftover.concat([X]));
+  }
+
+  // seed with everything-unmelded so we always have an answer
+  evalState([], nat.slice(), 0);
+  if(nat.length) dfs(nat, totalWilds, [], []);
+  else if(totalWilds>=3) evalState([{nat:[],wildCount:totalWilds}], [], totalWilds);
+
+  // assign concrete wild card objects (jokers first so cheap wilds land in leftover)
+  var wpool = wilds.slice().sort(function(a,b){ return penaltyOf(b,wildRank)-penaltyOf(a,wildRank); });
+  var outMelds = best.melds.map(function(m){
+    var arr = m.nat.slice();
+    for(var k=0;k<m.wildCount;k++) arr.push(wpool.shift());
+    return arr;
+  });
+  var leftover = best.leftoverNat.concat(wpool); // remaining wilds are leftover
+  return { melds: outMelds, leftover: leftover, penalty: best.penalty };
+}
+
+// ---- New game / round ------------------------------------------
+function newGame(){
+  G = {
+    round: 1,
+    roundScores: [],
+    total: 0,
+    finished: false
+  };
+  startRound();
+  saveGame();
+}
+function startRound(){
+  var handSize = G.round + 2;      // round 1 -> 3 cards ... round 11 -> 13
+  var wildRank = handSize;         // rank equal to hand size is wild (3..13)
+  var deck = shuffle(buildDeck());
+  var hand = deck.splice(0, handSize);
+  var discard = [deck.shift()];
+  G.handSize = handSize;
+  G.wildRank = wildRank;
+  G.stock = deck;
+  G.hand = hand;
+  G.melds = [];
+  G.discard = discard;
+  G.turnsLeft = TURN_BUDGET;
+  G.phase = "draw";              // draw -> discard
+  G.roundOver = false;
+  selected = {};
+  sortHand();
+}
+
+// ---- Turn actions ----------------------------------------------
+function drawFrom(src){
+  if(G.finished || G.roundOver) return;
+  if(G.phase !== "draw"){ toast("Discard a card to end your turn."); return; }
+  var card;
+  if(src === "discard"){
+    if(!G.discard.length){ toast("Discard pile is empty."); return; }
+    card = G.discard.pop();
+  } else {
+    if(!G.stock.length) reshuffleStock();
+    if(!G.stock.length){ toast("No cards left to draw."); return; }
+    card = G.stock.shift();
+  }
+  G.hand.push(card);
+  G.phase = "discard";
+  sortHand();
+  saveGame();
+  render();
+}
+function reshuffleStock(){
+  if(G.discard.length > 1){
+    var top = G.discard.pop();
+    G.stock = shuffle(G.discard);
+    G.discard = [top];
+  }
+}
+function toggleSelect(id){
+  if(selected[id]) delete selected[id]; else selected[id] = true;
+  render();
+}
+function selectedCards(){
+  return G.hand.filter(function(c){ return selected[c.id]; });
+}
+function groupSelected(){
+  if(G.phase !== "discard"){ toast("Draw first, then form melds."); return; }
+  var sel = selectedCards();
+  if(sel.length < 3){ toast("Select 3+ cards to group into a meld."); return; }
+  var t = meldType(sel, G.wildRank);
+  if(!t){ toast("That's not a valid book or run."); shakeHand(); return; }
+  if(sel.length === G.hand.length){
+    toast("Keep one card in hand to discard and go out.");
+    shakeHand(); return;
+  }
+  // move to melds
+  var ids = {}; sel.forEach(function(c){ ids[c.id]=true; });
+  G.hand = G.hand.filter(function(c){ return !ids[c.id]; });
+  G.melds.push(sel);
+  selected = {};
+  saveGame();
+  render();
+  toast(t === "book" ? "Book laid down." : "Run laid down.");
+}
+function ungroup(i){
+  var meld = G.melds[i];
+  G.melds.splice(i,1);
+  G.hand = G.hand.concat(meld);
+  sortHand();
+  saveGame();
+  render();
+}
+function autoDetect(){
+  if(G.phase !== "discard"){ toast("Draw first, then auto‑detect."); return; }
+  // Consider everything currently in hand PLUS already laid melds, so the
+  // solver can rearrange freely for the best overall result.
+  var pool = G.hand.slice();
+  G.melds.forEach(function(m){ pool = pool.concat(m); });
+  var sol = solveHand(pool, G.wildRank);
+  if(!sol.melds.length){ toast("No melds found in this hand."); return; }
+  // Going out needs a card to discard: never let auto-detect empty the hand.
+  if(sol.leftover.length === 0){
+    var big = -1, bi = -1;
+    for(var mi=0; mi<sol.melds.length; mi++){
+      if(sol.melds[mi].length > 3 && sol.melds[mi].length > big){ big = sol.melds[mi].length; bi = mi; }
+    }
+    if(bi >= 0){
+      sol.leftover.push(sol.melds[bi].pop()); // pull one spare from an oversized meld
+    } else {
+      sol.leftover = sol.melds.pop();          // all triples: hold one meld back to rearrange
+    }
+  }
+  G.melds = sol.melds;
+  G.hand = sol.leftover;
+  selected = {};
+  sortHand();
+  saveGame();
+  render();
+  toast("Found " + sol.melds.length + " meld" + (sol.melds.length>1?"s":"") +
+        ". " + G.hand.length + " card" + (G.hand.length===1?"":"s") + " left in hand.");
+}
+function discardSelected(){
+  if(G.phase !== "discard"){ toast("Draw a card first."); return; }
+  var sel = selectedCards();
+  if(sel.length !== 1){ toast("Select exactly one card to discard."); return; }
+  var card = sel[0];
+  // Confirm if this card could be part of a valid meld in the current hand.
+  var sol = solveHand(G.hand, G.wildRank);
+  var inMeld = sol.melds.some(function(m){ return m.some(function(c){ return c.id===card.id; }); });
+  if(inMeld){
+    if(!confirm("This card can complete a meld. Discard it anyway?")) return;
+  }
+  doDiscard(card);
+}
+function doDiscard(card){
+  G.hand = G.hand.filter(function(c){ return c.id !== card.id; });
+  G.discard.push(card);
+  selected = {};
+  G.turnsLeft--;
+  // Went out? hand empty means every remaining card is in a valid meld.
+  if(G.hand.length === 0 && G.melds.length > 0){
+    endRound(true);
+    return;
+  }
+  if(G.turnsLeft <= 0){
+    endRound(false);
+    return;
+  }
+  G.phase = "draw";
+  saveGame();
+  render();
+}
+
+// ---- Round / game end ------------------------------------------
+function endRound(wentOut){
+  G.roundOver = true;
+  var bonus = 0, penalty = 0, score;
+  if(wentOut){
+    bonus = G.turnsLeft; // banked unused turns
+    score = -bonus;
+  } else {
+    penalty = G.hand.reduce(function(a,c){ return a + penaltyOf(c, G.wildRank); }, 0);
+    score = penalty;
+  }
+  G.roundScores.push({ round:G.round, wentOut:wentOut, bonus:bonus, penalty:penalty, score:score });
+  G.total += score;
+  saveGame();
+  render();
+  showRoundResult(wentOut, bonus, penalty, score);
+}
+function nextRound(){
+  hideOverlay();
+  if(G.round >= TOTAL_ROUNDS){
+    finishGame();
+    return;
+  }
+  G.round++;
+  startRound();
+  saveGame();
+  render();
+}
+function finishGame(){
+  G.finished = true;
+  loadStats();
+  stats.gamesPlayed = (stats.gamesPlayed||0) + 1;
+  var isBest = (stats.best == null) || (G.total < stats.best);
+  if(isBest) stats.best = G.total;
+  saveStats();
+  saveGame();
+  render();
+  showGameOver(isBest);
+}
+
+// ---- Sorting ---------------------------------------------------
+function setSort(mode){
+  sortMode = mode;
+  document.getElementById("sort-rank").classList.toggle("on", mode==="rank");
+  document.getElementById("sort-suit").classList.toggle("on", mode==="suit");
+  sortHand();
+  render();
+}
+function sortHand(){
+  if(!G) return;
+  G.hand.sort(function(a,b){
+    var aw = isWild(a,G.wildRank), bw = isWild(b,G.wildRank);
+    // jokers always last; wild-rank cards sit with their rank
+    if(a.suit===JOKER && b.suit!==JOKER) return 1;
+    if(b.suit===JOKER && a.suit!==JOKER) return -1;
+    if(sortMode==="suit"){
+      return a.suit-b.suit || a.rank-b.rank;
+    }
+    return a.rank-b.rank || a.suit-b.suit;
+  });
+}
+
+// ---- Rendering -------------------------------------------------
+function cardHTML(c, opts){
+  opts = opts || {};
+  var wild = G && isWild(c, G.wildRank);
+  if(c.suit===JOKER){
+    return '<div class="card wild joker'+(opts.sel?' sel':'')+(opts.hint?' hint':'')+'" '+
+      (opts.tap?('onclick="'+opts.tap+'"'):'')+'>'+
+      '<div class="corner-t"><span class="r suJ">☆</span></div>'+
+      '<div class="big suJ">★</div>'+
+      '<div class="badge">JOKER</div></div>';
+  }
+  var su = SUITS[c.suit], cls = su.cls, rl = rankLabel(c.rank);
+  return '<div class="card'+(wild?' wild':'')+(opts.sel?' sel':'')+(opts.hint?' hint':'')+'" '+
+    (opts.tap?('onclick="'+opts.tap+'"'):'')+'>'+
+    '<div class="corner-t"><div class="r '+cls+'">'+rl+'</div><div class="s '+cls+'">'+su.sym+'</div></div>'+
+    '<div class="big '+cls+'">'+su.sym+'</div>'+
+    '<div class="corner-b"><div class="r '+cls+'">'+rl+'</div><div class="s '+cls+'">'+su.sym+'</div></div>'+
+    (wild?'<div class="badge">WILD</div>':'')+'</div>';
+}
+
+function render(){
+  if(!G) return;
+  // header stats
+  document.getElementById("s-round").textContent = G.round + "/" + TOTAL_ROUNDS;
+  document.getElementById("s-wild").textContent = rankPlural(G.wildRank);
+  document.getElementById("s-turns").textContent = G.turnsLeft;
+  document.getElementById("s-total").textContent = G.total;
+  document.getElementById("s-best").textContent = (stats && stats.best!=null) ? stats.best : "—";
+  var pen = G.hand.reduce(function(a,c){ return a + penaltyOf(c, G.wildRank); }, 0);
+  document.getElementById("s-pen").textContent = pen;
+
+  // melds tray
+  var mel = document.getElementById("melds"), html = "";
+  if(G.melds.length === 0){
+    html = '<div class="empty-note">No melds yet. Draw, select 3+ cards, then tap <b>Group</b> — or use <b>Auto‑melds</b>.</div>';
+  } else {
+    for(var i=0;i<G.melds.length;i++){
+      var m = G.melds[i], t = meldType(m, G.wildRank);
+      var inner = m.map(function(c){ return cardHTML(c,{}); }).join("");
+      html += '<div class="meld"><div class="mcards">'+inner+'</div>'+
+        '<div class="mtag"><span>'+(t==="book"?"Book":"Run")+' · '+m.length+'</span>'+
+        '<button class="ungroup" onclick="ungroup('+i+')">Ungroup</button></div></div>';
+    }
+  }
+  mel.innerHTML = html;
+  document.getElementById("meld-count").textContent = G.melds.length ? "("+G.melds.length+")" : "";
+
+  // hand
+  var hd = document.getElementById("hand"), hh = "";
+  // hint: cards the solver would meld (only shown in discard phase, subtle guide)
+  var hintIds = {};
+  if(G.phase==="discard"){
+    var sol = solveHand(G.hand, G.wildRank);
+    sol.melds.forEach(function(mm){ mm.forEach(function(c){ hintIds[c.id]=true; }); });
+  }
+  for(var h=0; h<G.hand.length; h++){
+    var c = G.hand[h];
+    hh += cardHTML(c, { sel:!!selected[c.id], hint:!!hintIds[c.id], tap:"toggleSelect("+c.id+")" });
+  }
+  hd.innerHTML = hh;
+  document.getElementById("hand-count").textContent = "("+G.hand.length+")";
+
+  // phase hint
+  var ph = document.getElementById("phase-hint");
+  if(G.roundOver || G.finished) ph.textContent = "";
+  else if(G.phase==="draw") ph.textContent = "Draw a card ▸";
+  else ph.textContent = "Discard to end turn ▸";
+
+  // piles
+  var stock = document.getElementById("pile-stock");
+  var disc = document.getElementById("pile-discard");
+  document.getElementById("stock-n").textContent = G.stock.length;
+  stock.classList.toggle("active", G.phase==="draw");
+  disc.classList.toggle("active", G.phase==="draw" && G.discard.length>0);
+  var dc = document.getElementById("discard-card");
+  dc.innerHTML = G.discard.length ? cardHTML(G.discard[G.discard.length-1], {}) : "<span style='opacity:.5'>empty</span>";
+
+  // control enablement
+  var drawing = G.phase==="draw" && !G.roundOver && !G.finished;
+  var discarding = G.phase==="discard" && !G.roundOver && !G.finished;
+  document.getElementById("btn-group").disabled = !discarding;
+  document.getElementById("btn-auto").disabled = !discarding;
+  document.getElementById("btn-discard").disabled = !discarding;
+}
+
+function shakeHand(){
+  var h = document.getElementById("hand");
+  h.animate([{transform:"translateX(0)"},{transform:"translateX(-6px)"},
+    {transform:"translateX(6px)"},{transform:"translateX(0)"}], {duration:220});
+}
+
+// ---- Toast -----------------------------------------------------
+var toastTimer = null;
+function toast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2200);
+}
+
+// ---- Overlays --------------------------------------------------
+function showOverlay(html){
+  document.getElementById("sheet").innerHTML = html;
+  document.getElementById("overlay").classList.remove("hidden");
+}
+function hideOverlay(){ document.getElementById("overlay").classList.add("hidden"); }
+
+function showRoundResult(wentOut, bonus, penalty, score){
+  var html = "";
+  html += '<h2>Round '+G.round+' complete</h2>';
+  if(wentOut){
+    html += '<p>You went out with <b>'+bonus+'</b> turn'+(bonus===1?'':'s')+' to spare.</p>';
+    html += '<div class="big-num good">'+score+'</div>';
+    html += '<p style="text-align:center">round score (bonus banked)</p>';
+  } else {
+    html += '<p>Time ran out. Unmelded cards score their penalty.</p>';
+    html += '<div class="big-num bad">+'+penalty+'</div>';
+    html += '<p style="text-align:center">penalty added this round</p>';
+  }
+  html += scoreTableHTML();
+  var last = G.round >= TOTAL_ROUNDS;
+  html += '<button class="primary" onclick="nextRound()">'+(last?'See final results':'Start round '+(G.round+1))+'</button>';
+  showOverlay(html);
+}
+function scoreTableHTML(){
+  var rows = '<table class="scoretable"><tr><th>Rd</th><th>Wild</th><th>Result</th><th>Score</th></tr>';
+  for(var i=0;i<G.roundScores.length;i++){
+    var rs = G.roundScores[i];
+    var res = rs.wentOut ? '<span class="badge-good">out −'+rs.bonus+'</span>' : '<span class="badge-bad">+'+rs.penalty+'</span>';
+    rows += '<tr><td>'+rs.round+'</td><td>'+rankPlural(rs.round+2)+'</td><td>'+res+'</td><td>'+rs.score+'</td></tr>';
+  }
+  rows += '<tr class="tot"><td colspan="3">Total</td><td>'+G.total+'</td></tr></table>';
+  return rows;
+}
+function showGameOver(isBest){
+  var html = '<h2>Game over</h2>';
+  html += '<div class="big-num '+(isBest?'good':'')+'">'+G.total+'</div>';
+  html += '<p style="text-align:center">final total across 11 rounds — lower is better</p>';
+  if(isBest) html += '<p style="text-align:center" class="badge-good">★ New personal best!</p>';
+  else if(stats && stats.best!=null) html += '<p style="text-align:center">Personal best: <b>'+stats.best+'</b></p>';
+  html += scoreTableHTML();
+  html += '<button class="primary" onclick="startNewGameConfirmed()">New game</button>';
+  showOverlay(html);
+}
+function showRules(){
+  var html = '<h2>How to play</h2>';
+  html += '<ul class="rules">'+
+    '<li><b>11 rounds.</b> Round N deals N+2 cards (3 up to 13).</li>'+
+    '<li><b>Wild rank = hand size.</b> Round 1 → 3s wild … round 11 → Ks wild. <b>Jokers are always wild.</b></li>'+
+    '<li>Each turn: <b>draw</b> from stock or discard, then <b>discard</b> one card.</li>'+
+    '<li>Arrange your whole hand into <b>books</b> (3+ same rank) and <b>runs</b> (3+ consecutive, same suit). Wilds fill anything.</li>'+
+    '<li><b>Go out</b> by melding everything and discarding your last card before your turns run out.</li>'+
+    '<li>You get <b>'+TURN_BUDGET+' turns</b> per round. Go out early and unused turns become a <b>bonus</b> (negative score).</li>'+
+    '<li>Not out? Unmelded cards cost: numbers = face value, J/Q/K = 10, wild rank = 20, joker = 50.</li>'+
+    '<li><b>Lowest total wins.</b> Green outlines hint which cards the solver would meld.</li>'+
+    '</ul>';
+  html += '<button class="primary" onclick="hideOverlay()">Got it</button>';
+  html += '<button class="ghost" onclick="startNewGameConfirmed()">Abandon &amp; start new game</button>';
+  showOverlay(html);
+}
+function startNewGameConfirmed(){
+  if(G && !G.finished && !(G.round===1 && G.turnsLeft===TURN_BUDGET && G.phase==="draw" && G.melds.length===0)){
+    if(!confirm("Abandon the current game and start over?")) return;
+  }
+  hideOverlay();
+  newGame();
+  render();
+}
+
+// ---- Persistence -----------------------------------------------
+function saveGame(){
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({ g:G, sort:sortMode })); }catch(e){}
+}
+function loadGame(){
+  try{
+    var raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return false;
+    var data = JSON.parse(raw);
+    if(!data || !data.g) return false;
+    G = data.g;
+    if(data.sort) sortMode = data.sort;
+    return true;
+  }catch(e){ return false; }
+}
+function loadStats(){
+  try{
+    var raw = localStorage.getItem(STATS_KEY);
+    stats = raw ? JSON.parse(raw) : {};
+  }catch(e){ stats = {}; }
+  if(!stats) stats = {};
+}
+function saveStats(){
+  try{ localStorage.setItem(STATS_KEY, JSON.stringify(stats)); }catch(e){}
+}
+
+// ---- Boot ------------------------------------------------------
+function boot(){
+  loadStats();
+  document.getElementById("sort-rank").classList.toggle("on", sortMode==="rank");
+  document.getElementById("sort-suit").classList.toggle("on", sortMode==="suit");
+  if(loadGame() && G && !G.finished){
+    render();
+    if(G.roundOver){
+      // resume on a round-result screen
+      var rs = G.roundScores[G.roundScores.length-1];
+      if(rs) showRoundResult(rs.wentOut, rs.bonus, rs.penalty, rs.score);
+    }
+  } else {
+    newGame();
+    render();
+  }
+  // service worker (https/localhost only; harmless to skip on file://)
+  if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  }
+}
+document.addEventListener("DOMContentLoaded", boot);
+</script>
+</body>
+</html>

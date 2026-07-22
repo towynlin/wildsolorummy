@@ -1,0 +1,19 @@
+{
+  "name": "Wildcard Rummy",
+  "short_name": "Wildcard Rummy",
+  "description": "A solitaire rummy card game with five suits, wild ranks and jokers.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+CjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTA0IiBmaWxsPSIjMGYxNzJhIi8+CjxyZWN0IHg9Ijk2IiB5PSIxNTAiIHdpZHRoPSIxNTAiIGhlaWdodD0iMjE2IiByeD0iMjAiIGZpbGw9IiNmOGZhZmMiIHN0cm9rZT0iIzI1NjNlYiIgc3Ryb2tlLXdpZHRoPSI4IiB0cmFuc2Zvcm09InJvdGF0ZSgtMTIgMTcxIDI1OCkiLz4KPHJlY3QgeD0iMTk2IiB5PSIxMjAiIHdpZHRoPSIxNjAiIGhlaWdodD0iMjMwIiByeD0iMjAiIGZpbGw9IiNmOGZhZmMiIHN0cm9rZT0iI2RjMjYyNiIgc3Ryb2tlLXdpZHRoPSI4Ii8+CjxyZWN0IHg9IjI3MCIgeT0iMTUwIiB3aWR0aD0iMTUwIiBoZWlnaHQ9IjIxNiIgcng9IjIwIiBmaWxsPSIjZjhmYWZjIiBzdHJva2U9IiM3YzNhZWQiIHN0cm9rZS13aWR0aD0iOCIgdHJhbnNmb3JtPSJyb3RhdGUoMTIgMzQ1IDI1OCkiLz4KPHRleHQgeD0iMjc2IiB5PSIzMDAiIGZvbnQtc2l6ZT0iMTUwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjN2MzYWVkIiBmb250LWZhbWlseT0iR2VvcmdpYSwgc2VyaWYiIGZvbnQtd2VpZ2h0PSJib2xkIj7imIU8L3RleHQ+Cjx0ZXh0IHg9IjI1NiIgeT0iNDMwIiBmb250LXNpemU9IjcwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZjhmYWZjIiBmb250LWZhbWlseT0iR2VvcmdpYSwgc2VyaWYiIGZvbnQtd2VpZ2h0PSJib2xkIiBsZXR0ZXItc3BhY2luZz0iNCI+V1I8L3RleHQ+Cjwvc3ZnPgo=",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
