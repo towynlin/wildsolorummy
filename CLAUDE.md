@@ -37,7 +37,14 @@ file, reconsider — it almost certainly violates the brief.
   are always wild.
 - **Melds:** books (3+ same rank) and runs (3+ consecutive ranks, same suit).
   Wilds substitute freely.
-- **Turn:** draw from stock or discard pile, then discard one card.
+- **Turn:** draw from stock or discard pile, then discard one card. After the
+  discard, one card is dealt from the stock face-up onto the discard pile
+  (`doDiscard` in `index.html`). This is **intentional**, not a bug: in
+  single-player solitaire the discard pile would otherwise only ever show the
+  card the player just rejected, making "draw from discard" a dead option.
+  Revealing a fresh stock card there gives the player a real known-card vs.
+  blind-draw choice next turn. Do not "fix" this by removing the extra reveal
+  or by only doing it conditionally.
 - **Scoring (solitaire):** fixed turn budget per round (`TURN_BUDGET`, 12).
   Going out early banks unused turns as a **bonus** (negative round score). If
   you don't go out, score the penalty of unmelded cards: number cards = face
