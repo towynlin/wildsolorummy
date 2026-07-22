@@ -368,11 +368,19 @@ function solveHand(cards, wildRank){
     var X = rem[0], rest = rem.slice(1), w, cand, remain;
 
     // ---- Books that use X ----
+    // Try every subset of the same-rank cards to pair with X, not just a
+    // fixed prefix: which specific same-rank card is left out matters
+    // downstream (e.g. it may be the one card a run elsewhere needs), even
+    // though any subset of a given size is equally valid as a book on its
+    // own.
     var same = [], other = [];
     for(var i=0;i<rest.length;i++){ (rest[i].rank===X.rank ? same : other).push(rest[i]); }
-    for(var j=0;j<=same.length;j++){
-      var bookNat = [X].concat(same.slice(0,j));
-      var used = other.concat(same.slice(j));
+    var nSame = same.length;
+    for(var mask=0; mask < (1<<nSame); mask++){
+      var bookNat = [X], used = other.slice(), b;
+      for(b=0;b<nSame;b++){
+        if(mask & (1<<b)) bookNat.push(same[b]); else used.push(same[b]);
+      }
       var need = Math.max(0, 3 - bookNat.length);
       for(w=need; w<=wildsLeft; w++){
         dfs(used, wildsLeft-w, melds.concat([{nat:bookNat, wildCount:w}]), leftover);
